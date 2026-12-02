@@ -1,0 +1,50 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Formulario de autobus</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='estilos.css') }}">
+</head>
+<body>
+    <header>
+        <div class="contenedor barra">
+            <h1>Gestion de Autobuses</h1>
+            <a class="salir" href="{{ url_for('logout') }}">Cerrar sesion</a>
+        </div>
+    </header>
+
+    <main class="form-contenedor">
+        <section class="form-card">
+            <h2>{% if bus %}Editar autobus{% else %}Registrar autobus{% endif %}</h2>
+            <p>Completa los datos del autobus.</p>
+
+            {% with mensajes = get_flashed_messages(with_categories=true) %}
+                {% for tipo, mensaje in mensajes %}
+                    <div class="mensaje {{ tipo }}">{{ mensaje }}</div>
+                {% endfor %}
+            {% endwith %}
+
+            <form method="POST">
+                <label for="placa">Placa</label>
+                <input id="placa" name="placa" maxlength="10" required
+                       value="{{ bus.placa if bus else '' }}">
+
+                <label for="marca">Marca</label>
+                <input id="marca" name="marca" maxlength="50" required
+                       value="{{ bus.marca if bus else '' }}">
+
+                <label for="capacidad">Capacidad</label>
+                <input id="capacidad" name="capacidad" type="number"
+                       min="1" max="100" required
+                       value="{{ bus.capacidad if bus else '' }}">
+
+                <button id="guardar" type="submit">
+                    {% if bus %}Guardar cambios{% else %}Registrar autobus{% endif %}
+                </button>
+            </form>
+
+            <a class="volver" href="{{ url_for('autobuses') }}">Volver a la lista</a>
+        </section>
+    </main>
+</body>
+</html>

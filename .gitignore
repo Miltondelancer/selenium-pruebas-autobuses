@@ -221,3 +221,9 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+entorno/
+.venv/
+*.pyc
+*.db
+reportes/reporte.html
+reportes/capturas/*.png

@@ -1,0 +1,93 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Autobuses</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='estilos.css') }}">
+</head>
+<body>
+    <header>
+        <div class="contenedor barra">
+            <h1>Gestion de Autobuses</h1>
+            <div>
+                Hola, {{ session.usuario }}
+                <a class="salir" href="{{ url_for('logout') }}">Cerrar sesion</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="contenedor">
+        <section class="encabezado">
+            <div>
+                <h2>Autobuses registrados</h2>
+                <p>Consulta y administra los autobuses.</p>
+            </div>
+            <a class="boton" href="{{ url_for('nuevo_bus') }}">Nuevo autobus</a>
+        </section>
+
+        {% with mensajes = get_flashed_messages(with_categories=true) %}
+            {% for tipo, mensaje in mensajes %}
+                <div class="mensaje {{ tipo }}">{{ mensaje }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        <input id="buscar" class="buscar" placeholder="Buscar por placa o marca">
+
+        <section class="tabla">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Placa</th>
+                        <th>Marca</th>
+                        <th>Capacidad</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for bus in lista %}
+                    <tr data-fila data-texto="{{ bus.placa }} {{ bus.marca }}">
+                        <td>{{ bus.id }}</td>
+                        <td>{{ bus.placa }}</td>
+                        <td>{{ bus.marca }}</td>
+                        <td>{{ bus.capacidad }}</td>
+                        <td class="acciones">
+                            <a href="{{ url_for('editar_bus', id=bus.id) }}">Editar</a>
+                            <form method="POST" action="{{ url_for('eliminar_bus', id=bus.id) }}"
+                                  onsubmit="return confirm('¿Eliminar este autobus?')">
+                                <button class="eliminar" type="submit">Eliminar</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            {% if not lista %}
+                <p class="vacio">No hay autobuses registrados.</p>
+            {% endif %}
+
+            <p id="sin-resultados" class="vacio" style="display:none">
+                No se encontraron resultados.
+            </p>
+        </section>
+    </main>
+
+    <script>
+        document.getElementById("buscar").addEventListener("input", function () {
+            let texto = this.value.toLowerCase();
+            let filas = document.querySelectorAll("[data-fila]");
+            let visibles = 0;
+
+            filas.forEach(function (fila) {
+                let coincide = fila.dataset.texto.toLowerCase().includes(texto);
+                fila.style.display = coincide ? "" : "none";
+                if (coincide) visibles++;
+            });
+
+            document.getElementById("sin-resultados").style.display =
+                filas.length > 0 && visibles === 0 ? "block" : "none";
+        });
+    </script>
+</body>
+</html>
