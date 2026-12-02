@@ -19,8 +19,9 @@ def registrar(navegador, placa="A123456", marca="Mercedes", capacidad="40"):
     navegador.find_element(By.ID, "placa").send_keys(placa)
     navegador.find_element(By.ID, "marca").send_keys(marca)
     navegador.find_element(By.ID, "capacidad").send_keys(capacidad)
+    url_anterior = navegador.current_url
     navegador.find_element(By.ID, "guardar").click()
-
+    WebDriverWait(navegador, 10).until(lambda driver: driver.current_url != url_anterior or driver.find_elements(By.CLASS_NAME, "mensaje"))
 
 def preparar_bus(navegador, base_url):
     entrar(navegador, base_url)
@@ -73,7 +74,9 @@ def test_capacidad_invalida_al_registrar(navegador, base_url):
     capacidad = navegador.find_element(By.ID, "capacidad")
     navegador.execute_script("arguments[0].removeAttribute('min')", capacidad)
     capacidad.send_keys("0")
+    url_anterior = navegador.current_url
     navegador.find_element(By.ID, "guardar").click()
+    WebDriverWait(navegador, 10).until(lambda driver: driver.current_url != url_anterior or driver.find_elements(By.CLASS_NAME, "mensaje"))
     assert "entre 1 y 100" in mensaje(navegador).text
 
 
@@ -100,7 +103,9 @@ def test_editar_autobus(navegador, base_url):
     marca = navegador.find_element(By.ID, "marca")
     marca.clear()
     marca.send_keys("Volvo")
+    url_anterior = navegador.current_url
     navegador.find_element(By.ID, "guardar").click()
+    WebDriverWait(navegador, 10).until(lambda driver: driver.current_url != url_anterior or driver.find_elements(By.CLASS_NAME, "mensaje"))
     assert "Volvo" in navegador.page_source
     assert "actualizado correctamente" in mensaje(navegador).text
 
@@ -112,7 +117,9 @@ def test_editar_capacidad_invalida(navegador, base_url):
     capacidad.clear()
     navegador.execute_script("arguments[0].removeAttribute('max')", capacidad)
     capacidad.send_keys("150")
+    url_anterior = navegador.current_url
     navegador.find_element(By.ID, "guardar").click()
+    WebDriverWait(navegador, 10).until(lambda driver: driver.current_url != url_anterior or driver.find_elements(By.CLASS_NAME, "mensaje"))
     assert "entre 1 y 100" in mensaje(navegador).text
 
 
@@ -123,7 +130,9 @@ def test_editar_placa_duplicada(navegador, base_url):
     placa = navegador.find_element(By.ID, "placa")
     placa.clear()
     placa.send_keys("A123456")
+    url_anterior = navegador.current_url
     navegador.find_element(By.ID, "guardar").click()
+    WebDriverWait(navegador, 10).until(lambda driver: driver.current_url != url_anterior or driver.find_elements(By.CLASS_NAME, "mensaje"))
     assert "ya esta registrada" in mensaje(navegador).text
 
 
@@ -152,3 +161,7 @@ def test_eliminar_registro_inexistente(navegador, base_url):
     """, base_url + "/buses/999/eliminar")
 
     assert estado == 404
+
+
+
+
